@@ -47,7 +47,7 @@
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
-    "dotenv": "^17.4.2",
+    "dotenv": "^18.0.10",
     "helmet": "^8.3.1",
     "joi": "^18.3.2",
     "libphonenumber-js": "^1.13.19",
@@ -58,8 +58,8 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "sharp": "^0.35.6",
-    "typeorm": "^0.3.31",
-    "typeorm-transactional": "^0.5.2"
+    "typeorm": "^1.1.4",
+    "typeorm-transactional": "^0.6.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
