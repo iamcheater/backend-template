@@ -17,19 +17,24 @@ import {
   adminAuthConfig,
   appConfig,
   awsConfig,
+  emailConfig,
   ENV_FILE_PATH,
   languageConfig,
   mediaConfig,
   shouldLoadEnvFile,
+  spamProtectionConfig,
   telegramConfig,
   websiteConfig,
 } from './configurations';
 import { AdminAuthModule } from './core/admin-auth/admin-auth.module';
+import { AdminPasswordResetModule } from './core/admin-password-reset/admin-password-reset.module';
 import { AdminModule } from './core/admin/admin.module';
 import { HealthModule } from './core/health/health.module';
 import { MediaModule } from './core/media/media.module';
 import { NotificationsModule } from './core/notifications';
 import { RevalidationModule } from './core/revalidation/revalidation.module';
+import { ContactRequestsModule } from './features/contact-requests/contact-requests.module';
+import { ExampleContentModule } from './features/example-content/example-content.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { LocalizationModule } from './localization/localization.module';
 import { configValidationSchema } from './utils/joi';
@@ -45,6 +50,8 @@ import { configValidationSchema } from './utils/joi';
         adminAuthConfig,
         awsConfig,
         telegramConfig,
+        emailConfig,
+        spamProtectionConfig,
         mediaConfig,
         languageConfig,
         websiteConfig,
@@ -85,10 +92,13 @@ import { configValidationSchema } from './utils/joi';
     HealthModule,
     AdminModule,
     AdminAuthModule,
+    AdminPasswordResetModule,
     MediaModule,
     NotificationsModule,
     RevalidationModule,
     IntegrationsModule,
+    ExampleContentModule,
+    ContactRequestsModule,
   ],
 })
 export class AppModule {}

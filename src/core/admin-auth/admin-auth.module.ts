@@ -35,5 +35,6 @@ import { AdminJwtDefaultGuard } from './guards';
       useClass: AdminJwtDefaultGuard,
     },
   ],
+  exports: [JwtModule],
 })
 export class AdminAuthModule {}

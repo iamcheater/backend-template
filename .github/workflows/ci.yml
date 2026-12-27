@@ -77,6 +77,16 @@ jobs:
           SUPER_ADMIN_EMAIL: ci@example.com
           SUPER_ADMIN_PASSWORD: Ci-only-Passw0rd!
 
+      - name: Start the built app
+        run: |
+          npm run build
+          npm run start:prod &
+          curl --fail --retry 20 --retry-delay 1 --retry-all-errors http://localhost:3060/health/db
+        env:
+          NODE_ENV: production
+          CORS_ORIGINS: https://example.com
+          POSTGRES_DATABASE: app_migrations
+
       - name: Create the e2e database
         run: psql -h localhost -U postgres -c "CREATE DATABASE app_e2e"
         env:

@@ -133,6 +133,7 @@ describe('MediaService', () => {
       expect(s3Service.presignPutUrl).toHaveBeenCalledWith(
         result.key,
         'image/webp',
+        dto.fileSize,
       );
     });
   });

@@ -18,6 +18,7 @@ export class S3Service {
 
   constructor(private readonly configService: ConfigService) {
     this.client = new S3Client({
+      requestChecksumCalculation: 'WHEN_REQUIRED',
       region: this.configService.get<string>('aws.region'),
       credentials: {
         accessKeyId: this.configService.get<string>('aws.accessKeyId') ?? '',
@@ -32,11 +33,16 @@ export class S3Service {
     ).replace(/\/+$/, '');
   }
 
-  async presignPutUrl(key: string, contentType: string): Promise<string> {
+  async presignPutUrl(
+    key: string,
+    contentType: string,
+    contentLength: number,
+  ): Promise<string> {
     const command = new PutObjectCommand({
       Bucket: this.bucket,
       Key: key,
       ContentType: contentType,
+      ContentLength: contentLength,
     });
 
     return getSignedUrl(this.client, command, {

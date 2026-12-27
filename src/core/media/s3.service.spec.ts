@@ -52,12 +52,13 @@ describe('S3Service', () => {
   });
 
   describe('presignPutUrl', () => {
-    it('generates a presigned PUT URL scoped to the bucket/key/contentType', async () => {
+    it('generates a presigned PUT URL scoped to the bucket/key/contentType/size', async () => {
       (getSignedUrl as jest.Mock).mockResolvedValue('https://signed-put-url');
 
       const url = await service.presignPutUrl(
         'example-image/1.jpg',
         'image/jpeg',
+        2048,
       );
 
       expect(url).toBe('https://signed-put-url');
@@ -65,6 +66,7 @@ describe('S3Service', () => {
         Bucket: 'test-bucket',
         Key: 'example-image/1.jpg',
         ContentType: 'image/jpeg',
+        ContentLength: 2048,
       });
       expect(getSignedUrl).toHaveBeenCalledWith(
         expect.anything(),

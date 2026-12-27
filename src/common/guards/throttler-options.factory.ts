@@ -5,6 +5,7 @@ import { minutes, ThrottlerModuleOptions } from '@nestjs/throttler';
 import { Request } from 'express';
 
 export const INTERNAL_API_KEY_HEADER = 'x-internal-key';
+export const VISITOR_IP_HEADER = 'x-visitor-ip';
 
 const UNTHROTTLED_ENVIRONMENTS = ['local', 'test'];
 
@@ -28,6 +29,12 @@ const hasValidInternalKey = (
   );
 };
 
+const visitorIpOf = (request: Request): string | undefined => {
+  const visitorIp = request.headers[VISITOR_IP_HEADER];
+
+  return typeof visitorIp === 'string' && visitorIp ? visitorIp : undefined;
+};
+
 export const createThrottlerOptions = (
   configService: ConfigService,
 ): ThrottlerModuleOptions => {
@@ -36,11 +43,21 @@ export const createThrottlerOptions = (
 
   return {
     throttlers: [DEFAULT_THROTTLE],
-    skipIf: (context: ExecutionContext) =>
-      UNTHROTTLED_ENVIRONMENTS.includes(nodeEnv) ||
-      hasValidInternalKey(
-        context.switchToHttp().getRequest<Request>(),
-        internalApiKey,
-      ),
+    getTracker: (request: Record<string, unknown>) => {
+      const httpRequest = request as unknown as Request;
+      const visitorIp = hasValidInternalKey(httpRequest, internalApiKey)
+        ? visitorIpOf(httpRequest)
+        : undefined;
+
+      return Promise.resolve(visitorIp ?? httpRequest.ip ?? '');
+    },
+    skipIf: (context: ExecutionContext) => {
+      const request = context.switchToHttp().getRequest<Request>();
+
+      return (
+        UNTHROTTLED_ENVIRONMENTS.includes(nodeEnv) ||
+        (hasValidInternalKey(request, internalApiKey) && !visitorIpOf(request))
+      );
+    },
   };
 };

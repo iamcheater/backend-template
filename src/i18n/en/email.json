@@ -1,0 +1,6 @@
+{
+  "PASSWORD_RESET_SUBJECT": "Reset your password",
+  "PASSWORD_RESET_INTRO": "We received a request to reset the password of your admin account.",
+  "PASSWORD_RESET_ACTION": "Reset password",
+  "PASSWORD_RESET_NOTE": "The link works once and expires in {minutes} minutes. If you didn't request this, ignore this email."
+}

@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcrypt';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, ILike, Repository } from 'typeorm';
 import { PageDto, PageMetaDto } from 'src/common/dtos';
+import { escapeLikePattern } from 'src/common/utils';
 import {
   AdminPageOptionsDto,
   ChangeAdminPasswordDto,
@@ -29,6 +30,9 @@ export class AdminService {
     pageOptionsDto: AdminPageOptionsDto,
   ): Promise<PageDto<AdminEntity>> {
     const [admins, itemCount] = await this.adminRepository.findAndCount({
+      ...(pageOptionsDto.search && {
+        where: this.matching(pageOptionsDto.search),
+      }),
       order: { createdAt: pageOptionsDto.order },
       skip: pageOptionsDto.skip,
       take: pageOptionsDto.take,
@@ -37,6 +41,12 @@ export class AdminService {
     const pageMetaDto = new PageMetaDto({ pageOptionsDto, itemCount });
 
     return new PageDto(admins, pageMetaDto);
+  }
+
+  private matching(term: string): FindOptionsWhere<AdminEntity>[] {
+    const pattern = ILike(`%${escapeLikePattern(term)}%`);
+
+    return [{ email: pattern }, { name: pattern }];
   }
 
   findByEmail(email: string): Promise<AdminEntity | null> {
@@ -124,6 +134,13 @@ export class AdminService {
     }
 
     admin.password = await bcrypt.hash(dto.newPassword, 10);
+    await this.adminRepository.save(admin);
+  }
+
+  async resetPassword(id: number, newPassword: string): Promise<void> {
+    const admin = await this.findById(id);
+
+    admin.password = await bcrypt.hash(newPassword, 10);
     await this.adminRepository.save(admin);
   }
 

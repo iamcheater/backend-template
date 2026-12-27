@@ -53,6 +53,19 @@ export const telegramConfig = () => ({
   },
 });
 
+export const emailConfig = () => ({
+  email: {
+    resendApiKey: process.env.RESEND_API_KEY,
+    from: process.env.EMAIL_FROM,
+  },
+});
+
+export const spamProtectionConfig = () => ({
+  spamProtection: {
+    secretKey: process.env.TURNSTILE_SECRET_KEY,
+  },
+});
+
 export const mediaConfig = () => ({
   media: {
     publicBaseUrl: process.env.MEDIA_PUBLIC_BASE_URL,

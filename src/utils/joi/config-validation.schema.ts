@@ -85,6 +85,11 @@ export const configValidationSchema = Joi.object({
   TELEGRAM_BOT_TOKEN: Joi.string().allow('').optional(),
   TELEGRAM_CHAT_ID: Joi.string().allow('').optional(),
 
+  RESEND_API_KEY: Joi.string().allow('').optional(),
+  EMAIL_FROM: Joi.string().allow('').optional(),
+
+  TURNSTILE_SECRET_KEY: Joi.string().allow('').optional(),
+
   MEDIA_PUBLIC_BASE_URL: Joi.string().uri().allow('').optional(),
   MEDIA_MAX_IMAGE_SIZE_MB: Joi.number().optional(),
   MEDIA_MAX_VIDEO_CHUNK_SIZE_MB: Joi.number().optional(),

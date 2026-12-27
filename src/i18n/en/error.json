@@ -22,5 +22,9 @@
   "REQUEST_FAILED": "The request could not be completed.",
   "RECORD_ALREADY_EXISTS": "A record with these details already exists.",
   "RECORD_IN_USE": "This record is linked to other data, so it can't be changed or removed.",
-  "SECTION_NOT_FOUND": "This section was not found."
+  "SECTION_NOT_FOUND": "This section was not found.",
+  "INVALID_RESET_TOKEN": "This reset link is invalid or has expired. Request a new one.",
+  "SPAM_CHECK_FAILED": "We couldn't confirm that you're not a robot. Please try again.",
+  "EXAMPLE_CONTENT_NOT_FOUND": "This item was not found.",
+  "CONTACT_REQUEST_NOT_FOUND": "This contact request was not found."
 }

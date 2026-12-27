@@ -56,7 +56,11 @@ export class MediaService {
     }
 
     const key = `${dto.purpose}/${randomUUID()}.${extension}`;
-    const uploadUrl = await this.s3Service.presignPutUrl(key, dto.contentType);
+    const uploadUrl = await this.s3Service.presignPutUrl(
+      key,
+      dto.contentType,
+      dto.fileSize,
+    );
 
     return {
       key,
@@ -83,7 +87,7 @@ export class MediaService {
     const saved = await this.mediaAssetRepository.save(mediaAsset);
 
     if (config.type === MediaType.IMAGE) {
-      void this.processImage(saved.id);
+      this.afterCommit(() => void this.processImage(saved.id));
     } else {
       await this.mediaAssetRepository.update(saved.id, {
         status: MediaStatus.READY,
@@ -145,6 +149,15 @@ export class MediaService {
       thumbnailUrl: this.publicUrlIfPresent(variants?.thumbnail),
       mediumUrl: this.publicUrlIfPresent(variants?.medium),
     };
+  }
+
+  private afterCommit(task: () => void): void {
+    if (this.mediaAssetRepository.manager?.queryRunner?.isTransactionActive) {
+      runOnTransactionCommit(task);
+      return;
+    }
+
+    task();
   }
 
   private publicUrlIfPresent(key?: string): string | undefined {

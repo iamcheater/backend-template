@@ -60,6 +60,8 @@ The rest apply to both environments, with separate values per environment:
 | `TRUST_PROXY` | `1` on Railway (its edge proxy is one hop). Add one per extra proxy, e.g. `2` with Cloudflare in front. Wrong value = every visitor shares one rate limit. |
 | `INTERNAL_API_KEY` | 32+ random characters. Set the same value as `INTERNAL_API_KEY` on the website server (never `NEXT_PUBLIC_*`). |
 | `ADMIN_DASHBOARD_URL` | Admin base URL, for "View" buttons in Telegram messages |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Password reset emails. Verify the client's domain in Resend first, or every email is refused. |
+| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret. Its public site key goes into the website's `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Without it the contact form is not checked for spam. |
 | `TELEGRAM_*` | Dev uses its own bot or chat, so QA submissions don't notify the real team |
 | `AWS_*`, `MEDIA_*` | Dev uses its own bucket (or prefix) and IAM key. The bucket must allow public `s3:GetObject`: media URLs are permanent public links, not signed ones. |
 | `MEDIA_PUBLIC_BASE_URL` | Optional. Defaults to `https://<AWS_S3_BUCKET>.s3.<AWS_REGION>.amazonaws.com`; set it to the CloudFront domain (e.g. `https://media.example.com`) once one fronts the bucket. |
@@ -108,4 +110,4 @@ On Railway, run the revert from the service's shell or locally with `railway run
 
 ## 5. Migrations: the single baseline
 
-The template ships one `InitialSchema` baseline (`admins`, `media_assets`). A new client project keeps it and adds every later schema change in its own migration on top of it, one per task (see CLAUDE.md). `synchronize` is off everywhere, so the schema only ever comes from migrations. Once production holds real data, never squash migrations.
+The template ships an `InitialSchema` baseline (`admins`, `media_assets`) plus one migration each for the example content and the contact requests. A new client project keeps it and adds every later schema change in its own migration on top of it, one per task (see CLAUDE.md). `synchronize` is off everywhere, so the schema only ever comes from migrations. Once production holds real data, never squash migrations.

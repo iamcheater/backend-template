@@ -26,7 +26,7 @@ The first version (the MVP) is built quickly from this template, and deeper work
 
 - Build only what the business needs to run and earn.
 - A feature that is nice but not necessary is **not** built in the MVP. Write it down for later support work instead.
-- Extra capabilities (end-user accounts, email notifications, per-page SEO, stronger admin security) are added later as separate modules, never by rewiring the core.
+- Extra capabilities (end-user accounts, email as a notification channel, per-page SEO, stronger admin security) are added later as separate modules, never by rewiring the core.
 - If a prompt asks for something outside the agreed scope, stop and ask before building it.
 
 ## Stack
@@ -67,7 +67,7 @@ npm test -- path/to.spec.ts # One unit test file
 npm run test:e2e            # E2E tests (test/jest-e2e.json); needs NODE_ENV=test and a dedicated test database in the shell env
 npm run test:cov            # Coverage report
 
-npm run migration:generate  # Generate a migration from entity changes
+npm run migration:generate -- database/migrations/<Name>  # Generate a migration from entity changes
 npm run migration:run       # Apply pending migrations
 npm run migration:revert    # Revert the last migration
 npm run migration:check     # Fail if entities differ from the migrated schema (CI runs this)
@@ -105,7 +105,9 @@ Every project (backend, website, admin) keeps the same three files. All three al
 | `CORS_ORIGINS`, `TRUST_PROXY`, `INTERNAL_API_KEY` | HTTP and rate-limit settings |
 | `SUPPORTED_LANGUAGES`, `DEFAULT_LANGUAGE` | Which languages this client uses (e.g. `hy,en,ru` and `hy`) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Notification channel |
-| `ADMIN_DASHBOARD_URL` | Links in notifications (inline "View" buttons) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Password reset emails (Resend; the sender's domain must be verified there) |
+| `TURNSTILE_SECRET_KEY` | Spam check on public forms |
+| `ADMIN_DASHBOARD_URL` | Links in notifications and password reset emails |
 | `WEBSITE_URL`, `WEBSITE_REVALIDATE_SECRET` | Website revalidation calls |
 | `AWS_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `MEDIA_PUBLIC_BASE_URL` | S3 storage and public media URLs |
 | `MEDIA_MAX_IMAGE_SIZE_MB`, `MEDIA_MAX_VIDEO_CHUNK_SIZE_MB` | Upload size limits |
@@ -141,6 +143,9 @@ project-root/
 │   ├── core/                      what every client gets. Do not change without the lead's approval
 │   │   ├── admin-auth/            admin login, admin JWT strategy, guards (incl. the global default-deny guard)
 │   │   ├── admin/                 admin accounts and admin management
+│   │   ├── admin-password-reset/  forgot / reset password by emailed link
+│   │   ├── email/                 EmailService; Resend behind the EMAIL_PROVIDER token
+│   │   ├── spam-protection/       Cloudflare Turnstile check for public forms
 │   │   ├── media/                 S3 presigned uploads, media assets, image variants, file deletion
 │   │   ├── notifications/
 │   │   │   ├── notifications.module.ts  registers the channels (NOTIFICATION_CHANNELS)
@@ -151,7 +156,8 @@ project-root/
 │   │   └── health/                /health and /health/db
 │   │
 │   ├── features/                  client-specific modules. This is where new work goes
-│   │   └── example-content/       the reference module every new feature copies
+│   │   ├── example-content/       the reference module every new feature copies
+│   │   └── contact-requests/      the website's contact form: stored, notified, listed in the admin
 │   │
 │   ├── integrations/              event listeners: react to feature events, never called directly
 │   │   ├── integrations.module.ts
@@ -178,7 +184,7 @@ project-root/
 │   │
 │   ├── configurations/index.ts    config loaders
 │   ├── localization/              language resolution, LocalizedExceptionFilter, translated-text utils
-│   ├── i18n/<lang>/               error.json, validation.json, fallback.json
+│   ├── i18n/<lang>/               error.json, validation.json, fallback.json, email.json
 │   └── utils/
 │       ├── helper-functions/
 │       └── joi/                   config validation schema
@@ -193,7 +199,7 @@ project-root/
 │
 ├── test/                          e2e specs + jest-e2e.json + setup
 │   ├── global-setup-e2e.ts        runs the migrations once before the suite (NODE_ENV=test only)
-│   ├── helpers/                   createAdmin, loginAdmin, startApp, overrideEnv, waitFor
+│   ├── helpers/                   createAdmin, loginAdmin, startApp, overrideEnv, waitFor, captureFetch
 │   └── fixtures/                  test-only modules (e2e-section exercises the section base)
 ├── .github/workflows/ci.yml
 ├── railway.json
@@ -251,6 +257,7 @@ feature/
 - `createAdmin()` always creates `role: admin`. There is no API path that creates a `super_admin`. The first one comes from `database/seeders/admin/super-admin.seed.ts` using `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_PASSWORD`.
 - A super admin cannot delete their own account (`AdminCannotDeleteSelfException`), to prevent lockout.
 - `PATCH /admin/me` lets any admin edit their own profile. There is no by-id update route. `email` is immutable after creation.
+- **Password reset:** `POST /admin/forgot-password` emails a link to `{ADMIN_DASHBOARD_URL}/reset-password?token=…`, and always answers the same, so it never reveals which emails exist. `GET /admin/reset-password/check` and `POST /admin/reset-password` use the token. The token is a 30-minute JWT signed with `ADMIN_JWT_SECRET` plus the admin's current password hash, so changing the password makes every earlier link invalid. No table is needed. Existing sessions stay valid until they expire (see token versioning below).
 - `PATCH /admin/me/password` takes `{ currentPassword, newPassword }`, loads the admin with the password opted in, compares with bcrypt and throws `AdminIncorrectCurrentPasswordException` (`400`) on a mismatch. Confirm-password matching is a frontend concern.
 
 **Support-phase security (do not build in the MVP):** token versioning (a `tokenVersion` column, included in the token and compared by the guard, bumped on password change, password reset, "sign out everywhere", and admin removal or demotion), refresh tokens, 2FA and session lists. The current design deliberately leaves room for all of them. Adding token versioning later is one migration and a few lines in the guard, and every admin simply signs in once more.
@@ -260,7 +267,7 @@ feature/
 - Every admin endpoint requires the admin guard. Every endpoint that is not meant for the public website is guarded.
 - **Default deny.** `AdminJwtDefaultGuard` is registered globally (`APP_GUARD` in `AdminAuthModule`): a route without `@Public()` requires an admin token even if its `@UseGuards` was forgotten. Admin routes are marked `@Public()` only to skip this global pass, and then apply `@UseGuards(AdminJwtAuthGuard, RolesGuard)` themselves, so the admin is loaded once per request.
 - Public endpoints are only the ones the website reads (`.../active` content, site settings) and the website's form submissions. Mark them `@Public()` deliberately.
-- Public form endpoints use `@SubmissionThrottle()` and spam protection checked on the backend.
+- Public form endpoints use `@SubmissionThrottle()`, extend `PublicSubmissionDto` (its hidden `website` field catches simple bots: answer normally, store nothing) and call `SpamProtectionService.verify(dto.spamToken)`. Without `TURNSTILE_SECRET_KEY` the check is skipped with a warning; set it before going live.
 - Public content may be read freely. Never expose a private record (a submission, an admin) through a public route.
 
 ### 3. Feature modules emit events; integrations react
@@ -279,7 +286,8 @@ feature/
 - Telegram is the default channel: messages go to the client's group through our bot, as HTML, with inline buttons where useful (e.g. "View" deep-linking into the admin dashboard via `ADMIN_DASHBOARD_URL`).
 - Features pass plain text. Each channel escapes every value with its own helper before it goes into a message (Telegram: `escapeTelegramHtml` on the title, every label and every value), so a feature never builds channel markup.
 - A channel that is not configured skips quietly with a warning log. A channel that fails logs the error and never fails the request that triggered it.
-- Email is added later as another folder under `channels/`, when a client asks for it: a class implementing `NotificationChannel`, added to the `NOTIFICATION_CHANNELS` factory in `notifications.module.ts`. Adding a channel must not require changing any feature.
+- Emails to admins (password reset) go through `EmailService` in `src/core/email`, which never throws and skips with a warning when `RESEND_API_KEY` or `EMAIL_FROM` is missing. To change the provider, implement `EmailProvider` and swap the class in `email.module.ts`.
+- Email as a **notification channel** is added later as another folder under `channels/`, when a client asks for it: a class implementing `NotificationChannel`, added to the `NOTIFICATION_CHANNELS` factory in `notifications.module.ts`. Adding a channel must not require changing any feature.
 
 ### 5. Content sections use the shared section base
 
@@ -340,7 +348,7 @@ The global `TransformInterceptor` wraps every successful response into `{ succes
 
 - `AppThrottlerGuard` (`@nestjs/throttler`) allows 120 requests per minute per IP by default.
 - `@SubmissionThrottle()` on public form endpoints, `@LoginThrottle()` on login routes.
-- Skipped for `NODE_ENV` `local` / `test`, and for requests with a valid `x-internal-key` header (`INTERNAL_API_KEY`). Only the website's **server-side** content fetches send that header. Never use it from browser code, where it would be public.
+- Skipped for `NODE_ENV` `local` / `test`, and for requests with a valid `x-internal-key` header (`INTERNAL_API_KEY`). Only the website's **server** sends that header. When it submits a form for a visitor it adds `x-visitor-ip`, and the request is then limited by that visitor's IP. The header is ignored without a valid key. Never use it from browser code, where it would be public.
 - `TRUST_PROXY` must match the number of proxy hops in front of the app, or every visitor shares one IP and one limit.
 
 ### 13. CORS
@@ -358,6 +366,8 @@ The global `TransformInterceptor` wraps every successful response into `{ succes
 - Uploads go straight from the browser to S3 through a presigned URL: the admin requests one for an **upload purpose**, uploads, then attaches the returned key to the record.
 - Each upload purpose defines its media type, allowed MIME types and size limit. A feature that needs uploads adds its purposes in its own `utils/` and registers them with the media module.
 - `attachFromKey` checks that the key belongs to the declared purpose.
+- The presigned URL signs the exact file size, so storage rejects a file larger than the one the admin declared.
+- `attachFromKey` can be called inside a transaction: image processing starts after the commit.
 - Images get variants (thumbnail, medium, full) through `sharp`.
 - Media is served through permanent public URLs (`MEDIA_PUBLIC_BASE_URL`, defaulting to the bucket URL), not expiring signed links.
 - **Deleting a record, or replacing an image, also deletes its files from S3, variants included.** The S3 delete runs **after** the database delete or update succeeds, so a failed transaction never leaves a record pointing at a missing file. A failed S3 delete is logged, never thrown back to the admin. Use `MediaService.deleteAssets(assets)`: it deletes the `media_assets` rows inside the current transaction (or its own) and schedules the S3 deletes, original plus every variant, with `runOnTransactionCommit`. Call it from the same `@Transactional()` method that deletes or updates the record. `deleteStoredFiles(keys)` deletes files only, for rows that are already gone.
@@ -426,7 +436,7 @@ Secret-bearing columns use `select: false` (e.g. `AdminEntity.password`), so the
 
 ### Lists and pagination
 
-List endpoints take a `PageOptionsDto` (page, limit, order, search) and return a `PageDto` with `PageMetaDto`. Search treats `#<id>` and a bare number as an id lookup and escapes `LIKE` wildcards. Admin list filters are query parameters on the list endpoint, so the dashboard and Telegram "View" buttons can deep-link into a filtered list.
+List endpoints take a `PageOptionsDto` (`page`, `take`, `order`; a feature adds `search`) and return a `PageDto` with `PageMetaDto`. Search treats `#<id>` and a bare number as an id lookup and escapes `LIKE` wildcards. Admin list filters are query parameters on the list endpoint, so the dashboard and Telegram "View" buttons can deep-link into a filtered list.
 
 ---
 

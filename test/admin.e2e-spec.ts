@@ -337,4 +337,19 @@ describe('Admin (e2e)', () => {
       ).resolves.toBeNull();
     });
   });
+
+  it('GET /admin searches by email', async () => {
+    const loginResponse = await request(app.getHttpServer())
+      .post('/admin/login')
+      .send({ email: superAdminEmail, password: superAdminPassword });
+    const response = await request(app.getHttpServer())
+      .get('/admin')
+      .query({ search: 'SUPER-ADMIN@' })
+      .set('Authorization', `Bearer ${loginResponse.body.data.accessToken}`)
+      .expect(200);
+
+    expect(
+      response.body.data.data.map((admin: AdminEntity) => admin.email),
+    ).toEqual([superAdminEmail]);
+  });
 });
