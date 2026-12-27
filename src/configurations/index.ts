@@ -39,7 +39,7 @@ export const adminAuthConfig = () => ({
 
 export const awsConfig = () => ({
   aws: {
-    region: process.env.AWS_REGION,
+    region: process.env.AWS_REGION || undefined,
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
     bucket: process.env.AWS_S3_BUCKET,
