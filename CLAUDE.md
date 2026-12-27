@@ -33,11 +33,11 @@ The first version (the MVP) is built quickly from this template, and deeper work
 
 | Layer | Technology |
 | --- | --- |
-| Framework | NestJS 11 |
-| Language | TypeScript (CommonJS build) |
+| Framework | NestJS 12 |
+| Language | TypeScript 6, `strict` (CommonJS build) |
 | Runtime | Node.js 24 |
 | Database | PostgreSQL |
-| ORM | TypeORM 0.3 + `typeorm-transactional` |
+| ORM | TypeORM 1 + `typeorm-transactional` |
 | Admin auth | Passport JWT (`@nestjs/jwt`, `passport-jwt`), bcrypt |
 | Validation | `class-validator`, `class-transformer`, Joi (config) |
 | Events | `@nestjs/event-emitter` |
@@ -50,7 +50,9 @@ The first version (the MVP) is built quickly from this template, and deeper work
 
 Do not add a dependency without saying why in the PR.
 
-**Dependency pinning is deliberate, not stale.** `@nestjs/config`, `@nestjs/jwt`, `@nestjs/passport`, `@nestjs/typeorm` and `@nestjs/swagger` may be pinned below their npm `latest` tags because newer majors can ship ESM-only (`"type": "module"`) and break this project's CommonJS `tsconfig.json` / `ts-jest` setup. `@nestjs/event-emitter` is pinned to `~3.1.0` for the same reason: 12.x is ESM-only. Never run a bare `npm update` or `npm install <pkg>@latest` on them. Before upgrading, check that the new version's `package.json` has no `"type": "module"`.
+**Two upgrades are held back on purpose.** TypeScript stays at 6.0 because `typescript-eslint` and `ts-jest` do not support 7 yet. Check their peer dependencies before raising it. Everything else follows its latest major.
+
+**NestJS 12 packages are ES modules, while this project compiles to CommonJS.** Node 24 loads them with `require()` natively. Jest needs `--experimental-vm-modules` to do the same, so always run tests through the npm scripts, never a bare `npx jest`. All `@nestjs/*` packages must share the same major: upgrade them in one install.
 
 ## Commands
 
@@ -61,7 +63,7 @@ npm run build               # Compile TypeScript to dist/
 npm run start:prod          # Run the compiled build
 
 npm test                    # Unit tests (all)
-npx jest path/to.spec.ts    # One unit test file
+npm test -- path/to.spec.ts # One unit test file
 npm run test:e2e            # E2E tests (test/jest-e2e.json); needs NODE_ENV=test and a dedicated test database in the shell env
 npm run test:cov            # Coverage report
 
@@ -375,7 +377,7 @@ No `//` or `/* */` comments, ever. Code explains itself through names and struct
 
 ## Database
 
-**PostgreSQL** everywhere, with TypeORM 0.3 and `typeorm-transactional` (`initializeTransactionalContext()` in `main.ts`, `@Transactional()` on service methods that write more than once).
+**PostgreSQL** everywhere, with TypeORM 1 and `typeorm-transactional` (`initializeTransactionalContext()` in `main.ts`, `@Transactional()` on service methods that write more than once).
 
 ### IDs
 

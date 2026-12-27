@@ -64,6 +64,7 @@ import { configValidationSchema } from './utils/joi';
       },
     }),
     I18nModule.forRootAsync({
+      imports: [],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         fallbackLanguage: configService.getOrThrow<string>('language.default'),
