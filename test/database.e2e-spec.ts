@@ -4,6 +4,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 import { AppModule } from 'src/app.module';
+import { startApp } from './helpers';
 
 const SRC_ROOT = join(__dirname, '..', 'src');
 
@@ -30,7 +31,7 @@ describe('Database (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    await app.init();
+    await startApp(app);
     dataSource = app.get(DataSource);
   });
 

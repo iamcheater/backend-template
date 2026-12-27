@@ -191,7 +191,7 @@ project-root/
 │
 ├── test/                          e2e specs + jest-e2e.json + setup
 │   ├── global-setup-e2e.ts        runs the migrations once before the suite (NODE_ENV=test only)
-│   ├── helpers/                   createAdmin, loginAdmin, overrideEnv, waitFor
+│   ├── helpers/                   createAdmin, loginAdmin, startApp, overrideEnv, waitFor
 │   └── fixtures/                  test-only modules (e2e-section exercises the section base)
 ├── .github/workflows/ci.yml
 ├── railway.json
@@ -435,7 +435,7 @@ Tests are the safety net Claude Code relies on to make sure a change did not bre
 - **The template ships e2e tests for all of core:** admin login, token expiry, deleted-admin lockout, guards and roles (401 vs 403), admin management, media uploads and deletion, the section base, the exception filter and error shape, validation messages, and language resolution.
 - **Every new feature module adds an e2e spec**, copied from `test/example-content.e2e-spec.ts`, covering its public and admin endpoints, auth, validation and status codes.
 - **Unit tests** are co-located (`*.service.spec.ts`, `*.controller.spec.ts`) for every service or controller with real logic, with repositories and dependencies mocked. Pure DTOs and barrels need none.
-- **E2E tests need a dedicated database.** They run only with `NODE_ENV=test`, read every variable from the shell (never `.env.local`), and run the migrations themselves before the suite, e.g. `NODE_ENV=test POSTGRES_HOST=localhost POSTGRES_PORT=5432 POSTGRES_USERNAME=postgres POSTGRES_PASSWORD=postgres POSTGRES_DATABASE=<app>_e2e ADMIN_JWT_SECRET=e2e npm run test:e2e -- --runInBand`. A spec that needs other settings sets them with `overrideEnv` before compiling the app and restores them afterwards. A spec builds one `AppModule` at most, because `typeorm-transactional` registers the DataSource once per test file.
+- **E2E tests need a dedicated database.** They run only with `NODE_ENV=test`, read every variable from the shell (never `.env.local`), and run the migrations themselves before the suite, e.g. `NODE_ENV=test POSTGRES_HOST=localhost POSTGRES_PORT=5432 POSTGRES_USERNAME=postgres POSTGRES_PASSWORD=postgres POSTGRES_DATABASE=<app>_e2e ADMIN_JWT_SECRET=e2e npm run test:e2e -- --runInBand`. A spec that needs other settings sets them with `overrideEnv` before compiling the app and restores them afterwards. A spec builds one `AppModule` at most, because `typeorm-transactional` registers the DataSource once per test file. Start the app with `startApp(app)` from `test/helpers`, never `app.init()`: without a listening server, supertest opens a random port per request and can hit another local program that already holds it, which shows up as a random 404.
 - **Run the full suite before declaring work done**, not only the new tests: `npm run lint:check`, `npm run build`, `npm test` and `npm run test:e2e`. Passing tests are part of "done", not a follow-up.
 - **Never edit, skip or delete an existing test to make it pass.** If an existing test fails after a change, stop and report it: either the change broke something or the requirement changed, and a person decides which.
 - No coverage threshold. The bar is meaningful tests for the logic that was written or changed.

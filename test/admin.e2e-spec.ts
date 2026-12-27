@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { AppModule } from 'src/app.module';
 import { AdminEntity } from 'src/core/admin/entities';
 import { AdminRole } from 'src/core/admin/enums';
+import { startApp } from './helpers';
 
 describe('Admin (e2e)', () => {
   let app: INestApplication;
@@ -25,7 +26,7 @@ describe('Admin (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    await app.init();
+    await startApp(app);
 
     adminRepository = moduleFixture.get(getRepositoryToken(AdminEntity));
     jwtService = moduleFixture.get(JwtService, { strict: false });

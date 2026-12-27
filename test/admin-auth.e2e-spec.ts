@@ -10,6 +10,7 @@ import {
   createAdmin,
   loginAdmin,
   overrideEnv,
+  startApp,
 } from './helpers';
 
 interface ErrorBody {
@@ -44,7 +45,7 @@ describe('Admin auth (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    await app.init();
+    await startApp(app);
     jwtService = moduleFixture.get(JwtService, { strict: false });
   });
 

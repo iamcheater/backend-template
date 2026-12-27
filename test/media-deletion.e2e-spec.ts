@@ -8,7 +8,7 @@ import { MediaAssetEntity } from 'src/core/media/entities';
 import { MediaStatus, MediaType } from 'src/core/media/enums';
 import { MediaService } from 'src/core/media/media.service';
 import { S3Service } from 'src/core/media/s3.service';
-import { flushAsyncWork, waitFor } from './helpers';
+import { flushAsyncWork, startApp, waitFor } from './helpers';
 
 describe('Media deletion (e2e)', () => {
   let app: INestApplication;
@@ -52,7 +52,7 @@ describe('Media deletion (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    await app.init();
+    await startApp(app);
     repository = app.get(getRepositoryToken(MediaAssetEntity));
     mediaService = app.get(MediaService);
   });

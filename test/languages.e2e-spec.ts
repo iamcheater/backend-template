@@ -9,7 +9,7 @@ import { IsTranslatedText } from 'src/common/validators';
 import { LocalizationService } from 'src/localization/localization.service';
 import { SupportedLanguage } from 'src/localization/supported-language.enum';
 import { localize } from 'src/localization/translated-text.util';
-import { overrideEnv } from './helpers';
+import { overrideEnv, startApp } from './helpers';
 
 class TranslatedTitleDto {
   @IsTranslatedText()
@@ -50,7 +50,7 @@ describe('Languages from SUPPORTED_LANGUAGES and DEFAULT_LANGUAGE (e2e)', () => 
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    await app.init();
+    await startApp(app);
   });
 
   afterAll(async () => {

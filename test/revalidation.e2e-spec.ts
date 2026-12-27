@@ -3,7 +3,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { AppModule } from 'src/app.module';
 import { ContentChangedEvent, EventName } from 'src/common/events';
-import { overrideEnv, waitFor } from './helpers';
+import { overrideEnv, startApp, waitFor } from './helpers';
 
 describe('Website revalidation (e2e)', () => {
   let app: INestApplication;
@@ -24,7 +24,7 @@ describe('Website revalidation (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    await app.init();
+    await startApp(app);
     eventEmitter = app.get(EventEmitter2);
   });
 

@@ -8,6 +8,7 @@ import { AppModule } from 'src/app.module';
 import { AdminEntity } from 'src/core/admin/entities';
 import { AdminRole } from 'src/core/admin/enums';
 import { S3Service } from 'src/core/media/s3.service';
+import { startApp } from './helpers';
 
 describe('Media (e2e)', () => {
   let app: INestApplication;
@@ -28,7 +29,7 @@ describe('Media (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    await app.init();
+    await startApp(app);
 
     adminRepository = moduleFixture.get(getRepositoryToken(AdminEntity));
 

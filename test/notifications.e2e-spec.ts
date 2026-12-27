@@ -2,7 +2,7 @@ import { INestApplication, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from 'src/app.module';
 import { NotifierService } from 'src/core/notifications';
-import { overrideEnv } from './helpers';
+import { overrideEnv, startApp } from './helpers';
 
 describe('Notifications (e2e)', () => {
   let app: INestApplication;
@@ -22,7 +22,7 @@ describe('Notifications (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    await app.init();
+    await startApp(app);
     notifier = app.get(NotifierService);
   });
 

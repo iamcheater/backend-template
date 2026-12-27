@@ -10,6 +10,7 @@ import {
   createAdmin,
   loginAdmin,
   overrideEnv,
+  startApp,
   waitFor,
 } from './helpers';
 import {
@@ -51,7 +52,7 @@ describe('Section base (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    await app.init();
+    await startApp(app);
 
     await app.get(DataSource).query(E2E_SECTION_TABLE_SQL);
     repository = app.get(getRepositoryToken(E2eSectionEntity));
