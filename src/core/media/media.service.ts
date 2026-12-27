@@ -2,12 +2,10 @@ import { randomUUID } from 'crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import type Sharp from 'sharp';
+import sharp from 'sharp';
 import { Repository } from 'typeorm';
 import { runOnTransactionCommit, Transactional } from 'typeorm-transactional';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const sharp = require('sharp') as typeof Sharp;
 import { PresignUploadDto, PresignedUploadResultDto } from './dtos';
 import { MediaAssetEntity } from './entities';
 import { MediaStatus, MediaType, UploadPurpose } from './enums';

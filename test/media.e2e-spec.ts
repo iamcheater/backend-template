@@ -1,8 +1,8 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import * as bcrypt from 'bcrypt';
-import * as request from 'supertest';
+import bcrypt from 'bcrypt';
+import request from 'supertest';
 import { Repository } from 'typeorm';
 import { AppModule } from 'src/app.module';
 import { AdminEntity } from 'src/core/admin/entities';

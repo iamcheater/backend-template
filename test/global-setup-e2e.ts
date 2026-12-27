@@ -13,6 +13,7 @@ export default function globalSetup(): void {
     const { stdout, stderr } = error as { stdout?: Buffer; stderr?: Buffer };
     throw new Error(
       `Running migrations before the e2e suite failed:\n${stdout?.toString() ?? ''}${stderr?.toString() ?? ''}`,
+      { cause: error },
     );
   }
 }

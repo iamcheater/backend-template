@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
-import * as request from 'supertest';
+import request from 'supertest';
 import { In } from 'typeorm';
 import { AppModule } from 'src/app.module';
 import { AdminRole } from 'src/core/admin/enums';

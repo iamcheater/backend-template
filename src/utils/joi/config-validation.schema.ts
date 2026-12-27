@@ -1,4 +1,4 @@
-import * as Joi from 'joi';
+import Joi from 'joi';
 import {
   DEFAULT_SUPPORTED_LANGUAGES,
   FALLBACK_DEFAULT_LANGUAGE,

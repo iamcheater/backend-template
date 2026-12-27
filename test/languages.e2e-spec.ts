@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import * as request from 'supertest';
+import request from 'supertest';
 import { AppModule } from 'src/app.module';
 import { TranslatedTextPatch } from 'src/common/types';
 import { IsTranslatedText } from 'src/common/validators';

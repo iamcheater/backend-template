@@ -66,7 +66,7 @@ import { configValidationSchema } from './utils/joi';
     I18nModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        fallbackLanguage: configService.get<string>('language.default'),
+        fallbackLanguage: configService.getOrThrow<string>('language.default'),
         loaderOptions: {
           path: join(__dirname, 'i18n/'),
           watch: configService.get<string>('app.nodeEnv') === 'local',

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcrypt';
+import bcrypt from 'bcrypt';
 import { AdminService } from 'src/core/admin/admin.service';
 import { AdminAuthResponseDto, AdminLoginDto } from './dtos';
 import { AdminInvalidCredentialsException } from './exceptions';

@@ -1,6 +1,6 @@
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
-import * as bcrypt from 'bcrypt';
+import bcrypt from 'bcrypt';
 import { AdminService } from 'src/core/admin/admin.service';
 import { AdminEntity } from 'src/core/admin/entities';
 import { AdminRole } from 'src/core/admin/enums';

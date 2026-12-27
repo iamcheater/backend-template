@@ -75,7 +75,10 @@ export abstract class SectionService<
       }
 
       fields[field] = this.isTranslatedField(field)
-        ? this.mergeTranslatedField(fields[field], value)
+        ? this.mergeTranslatedField(
+            fields[field] as TranslatedTextPatch | null,
+            value,
+          )
         : value;
     }
 
@@ -121,7 +124,10 @@ export abstract class SectionService<
     const localized = { ...rest } as Record<string, unknown>;
 
     for (const field of this.translatedFields) {
-      localized[field] = localize(section[field], language);
+      localized[field] = localize(
+        section[field] as TranslatedTextPatch | null,
+        language,
+      );
     }
 
     return localized as LocalizedSection<TEntity, TTranslated>;

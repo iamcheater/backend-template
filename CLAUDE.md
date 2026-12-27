@@ -35,7 +35,7 @@ The first version (the MVP) is built quickly from this template, and deeper work
 | --- | --- |
 | Framework | NestJS 11 |
 | Language | TypeScript (CommonJS build) |
-| Runtime | Node.js 22 |
+| Runtime | Node.js 24 |
 | Database | PostgreSQL |
 | ORM | TypeORM 0.3 + `typeorm-transactional` |
 | Admin auth | Passport JWT (`@nestjs/jwt`, `passport-jwt`), bcrypt |

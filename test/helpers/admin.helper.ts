@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import * as bcrypt from 'bcrypt';
-import * as request from 'supertest';
+import bcrypt from 'bcrypt';
+import request from 'supertest';
 import { Repository } from 'typeorm';
 import { AdminEntity } from 'src/core/admin/entities';
 import { AdminRole } from 'src/core/admin/enums';
